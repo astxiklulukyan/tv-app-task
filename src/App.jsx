@@ -1,27 +1,74 @@
-import React from 'react';
-import Header from "./components/header/Header";
-import MessageBox from './components/messageBox/MessageBox';
-import HelpData from './components/helpData/HelpData';
-import Footer from './components/footer/Footer';
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import "@fontsource/tajawal";
+import "@fontsource/tajawal/700.css";
+import { useState, useEffect } from "react";
+
+import data from "./data.json";
+import Sidebar from "./components/sidebar/Sidebar";
+import FeaturedVideo from "./components/featuredVideo/FeaturedVideo";
+import TrendingCarousel from "./components/trendingCarousel/TrendingCarousel";
+
+const MAX_COUNT = 50;
 
 const App = () => {
+  const { Featured, TendingNow } = data;
+  const [hovered, setHovered] = useState(false);
+  const [featured, setFeatured] = useState(Featured);
+  const [trending, setTrending] = useState([]);
+
+  useEffect(() => {
+    const lastSeenId = sessionStorage.getItem("lastSeenId");
+    let trendings = [...TendingNow];
+
+    trendings.sort(
+      (a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime()
+    );
+
+    if (lastSeenId) {
+      const lastSeenMovie = trendings.find((m) => String(m.Id) === lastSeenId);
+      const rest = trendings.filter((m) => String(m.Id) !== lastSeenId);
+
+      if (lastSeenMovie) {
+        trendings = [lastSeenMovie, ...rest];
+        setFeatured(lastSeenMovie);
+      }
+    }
+
+    setTrending(trendings.slice(0, MAX_COUNT));
+    // console.log(trendings.slice(0, MAX_COUNT));
+  }, []);
+
+  const handleSelect = (item) => {
+    setFeatured(item);
+    sessionStorage.setItem("lastSeenId", item.Id);
+  };
+
   return (
-    <div className='main-wrapper relative w-full min-h-screen overflow-hidden rounded-[16px] p-4 shadow-[0px_5px_40px_0px_#00000029] flex flex-col'>      
-        <Header />
+    <div className="w-full h-screen flex relative">
+      <div
+        className="fixed inset-0 z-60 pointer-events-none transition-opacity duration-300"
+        style={{
+          backgroundColor: hovered ? "rgba(0, 0, 0, 0.85)" : "unset",
+          opacity: hovered ? 1 : 0,
+        }}
+      />
 
-        <main className='pt-[100px] flex-1'>
-          <div className='container mx-auto'> 
-            <h2 className='text-white/70 padding-x'>Hello there</h2>
-            <h2 className='text-white padding-x'>How can we help?</h2>
+      {/* Sidebar */}
+      <Sidebar hovered={hovered} setHovered={setHovered} />
 
-            <MessageBox />
+      {/* Main Content */}
+      <main className="flex-1 pl-[157px] w-[calc(100%-157px)]">
+        {/* Featured section */}
+        <FeaturedVideo data={featured} />
 
-            <HelpData />    
-            </div>       
-        </main>
-
-        <Footer />           
-    </div>    
+        {/* Trending now section */}
+        <TrendingCarousel
+          movies={trending.slice(0, 50)}
+          onSelect={handleSelect}
+        />
+      </main>
+    </div>
   );
 };
 

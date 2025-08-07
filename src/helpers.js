@@ -1,14 +1,5 @@
-
-export const debounce = (callback, delay) => {
-  let timer;
-
-  return (args) => {
-      clearTimeout(timer);
-
-      timer = setTimeout(() => {
-          callback(args);
-          clearTimeout(timer);
-      }, delay);
-  };
+export const formatDuration = (seconds) => {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  return `${hrs > 0 ? `${hrs}h ` : ""}${mins}m`;
 };
-  
